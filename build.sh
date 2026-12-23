@@ -16,7 +16,7 @@ checkout() {
 
 if [[ $1 = prepare ]]; then
   checkout UniXNU-sheng 57c106525f340cb869d4f6f98501bc7a1fcbc054 device recursive
-  checkout UniXNU 484b8a6c688ff05271750ee98a81ebfb4a422453 UniXNU recursive
+  checkout UniXNU 24d4779e28a6536f18d42bdcb1ea5ce8f5a09009 UniXNU recursive
   checkout NativeMetal 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911 NativeMetal
   checkout uefi-sheng f8cd5789f33614fabee0901fbb512b050efbaa58 uefi-sheng
   test "$(git -C device/drivers/ShengUfs rev-parse HEAD)" = d9cdb02ce0f9a601224612cbbc791dc71c101801
