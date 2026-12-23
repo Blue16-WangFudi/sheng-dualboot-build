@@ -15,9 +15,9 @@ checkout() {
 }
 
 if [[ $1 = prepare ]]; then
-  checkout UniXNU-sheng 70a78800ec3b7a0231007179ac9b112768b72d94 device recursive
-  checkout UniXNU 56d14138512b4ac24668d989c72fee9b2a95b665 UniXNU recursive
-  checkout NativeMetal 24d15979cf470f90b312c2c5db42f41a80638e0b NativeMetal
+  checkout UniXNU-sheng 57c106525f340cb869d4f6f98501bc7a1fcbc054 device recursive
+  checkout UniXNU 484b8a6c688ff05271750ee98a81ebfb4a422453 UniXNU recursive
+  checkout NativeMetal 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911 NativeMetal
   checkout uefi-sheng f8cd5789f33614fabee0901fbb512b050efbaa58 uefi-sheng
   test "$(git -C device/drivers/ShengUfs rev-parse HEAD)" = d9cdb02ce0f9a601224612cbbc791dc71c101801
   grep -q 507be685956d29a7e0f256f44547b732618c5375 device/feeds.toml
@@ -65,13 +65,14 @@ test "$1" = package
 test -n "${ARTIFACT_RECIPIENT:?}"
 work=UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos
 export UNIXNU_DATA_GIB=697
-UNIXNU_UNIQUE_CHIP_ID=$(openssl rand -hex 4)
-UNIXNU_LAB_PASSWORD=$(openssl rand -hex 10)
+: "${UNIXNU_LAB_USER:?set the local administrator name for the macOS Data seed}"
+: "${UNIXNU_LAB_PASSWORD:?set the local administrator password for the macOS Data seed}"
+UNIXNU_UNIQUE_CHIP_ID="${UNIXNU_UNIQUE_CHIP_ID:-$(openssl rand -hex 4)}"
 echo "::add-mask::$UNIXNU_UNIQUE_CHIP_ID"
 echo "::add-mask::$UNIXNU_LAB_PASSWORD"
-export UNIXNU_UNIQUE_CHIP_ID UNIXNU_LAB_PASSWORD
+export UNIXNU_UNIQUE_CHIP_ID UNIXNU_LAB_USER UNIXNU_LAB_PASSWORD
 mkdir artifacts
-printf 'user=unixnu\npassword=%s\nplatform=%s\n' "$UNIXNU_LAB_PASSWORD" "$UNIXNU_UNIQUE_CHIP_ID" | age -r "$ARTIFACT_RECIPIENT" -o artifacts/install.age
+printf 'user=%s\npassword=%s\nplatform=%s\n' "$UNIXNU_LAB_USER" "$UNIXNU_LAB_PASSWORD" "$UNIXNU_UNIQUE_CHIP_ID" | age -r "$ARTIFACT_RECIPIENT" -o artifacts/install.age
 if ! (cd device && scripts/package.sh --os macos --page-size 16k --ram 16gb --gpu-backend native --unixnu ../UniXNU --uefi ../uefi-sheng --init-data) >"$RUNNER_TEMP/build.log" 2>&1; then
   age -r "$ARTIFACT_RECIPIENT" -o artifacts/diagnostics.age "$RUNNER_TEMP/build.log"
   exit 1

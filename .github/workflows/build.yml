@@ -17,6 +17,9 @@ jobs:
         env:
           ARTIFACT_RECIPIENT: ${{ vars.ARTIFACT_RECIPIENT }}
           GITHUB_TOKEN: ${{ github.token }}
+          UNIXNU_LAB_USER: ${{ secrets.UNIXNU_LAB_USER }}
+          UNIXNU_LAB_PASSWORD: ${{ secrets.UNIXNU_LAB_PASSWORD }}
+          UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
         run: bash build.sh package
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() && hashFiles('artifacts/*.age') != '' }}
